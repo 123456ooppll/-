@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>城市塑 · 深度人格与归宿测算</title>
+    <style>
+        :root {
+            --primary: #ff2442;
+            --primary-light: #fff0f2;
+            --bg-gradient-start: #f8f9fa;
+            --bg-gradient-end: #e9ecef;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-main: #2c3e50;
+            --text-sub: #6c7a89;
+            --radius: 20px;
+        }
+        
+        body {
+            margin: 0;
+            padding: 20px 0;
+            font-family: 'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif;
+            background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-main);
+        }
+
+        /* 优雅的定制滚动条 */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 36, 66, 0.2); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255, 36, 66, 0.4); }
+
+        .container {
+            width: 92%;
+            max-width: 600px; /* 为了承载长文本，加宽了主容器 */
+            max-height: 88vh; 
+            overflow-y: auto;
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 40px 35px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255,255,255,0.8);
+            box-sizing: border-box;
+            position: relative;
+            scroll-behavior: smooth;
+        }
+
+        /* 首屏 UI */
+        #start-box { text-align: center; margin-top: 20px; }
+        h1 { font-size: 32px; font-weight: 800; margin-bottom: 15px; letter-spacing: 1px; }
+        .subtitle { font-size: 15px; color: var(--text-sub); margin-bottom: 40px; line-height: 1.8; }
+
+        /* 进度条 */
+        .progress-wrapper { display: none; margin-bottom: 35px; }
+        .progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .theory-tag { background: var(--primary-light); color: var(--primary); padding: 6px 14px; border-radius: 14px; font-size: 12px; font-weight: bold; }
+        .progress-text { font-size: 13px; color: var(--text-sub); font-weight: 600; }
+        .progress-bar { width: 100%; height: 6px; background: #eee; border-radius: 3px; overflow: hidden; }
+        .progress { height: 100%; background: var(--primary); width: 0%; transition: width 0.4s ease; }
+
+        /* 题目区 */
+        #question-box { display: none; animation: fadeIn 0.4s ease-out; }
+        .question-text { font-size: 20px; font-weight: bold; margin-bottom: 30px; line-height: 1.6; color: #1a1a1a; }
+        .option-btn {
+            display: block; width: 100%; padding: 20px; margin-bottom: 16px;
+            border: 1px solid #eaeaea; background: #fff; border-radius: 16px;
+            font-size: 16px; color: var(--text-main); cursor: pointer;
+            transition: all 0.2s ease; text-align: left; line-height: 1.6;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+        }
+        .option-btn:hover {
+            border-color: var(--primary); background: var(--primary-light);
+            transform: translateY(-2px); box-shadow: 0 8px 20px rgba(255,36,66,0.1);
+        }
+
+        /* 按钮 */
+        .action-btn {
+            background: var(--primary); color: white; border: none; padding: 18px 0;
+            font-size: 18px; border-radius: 30px; cursor: pointer; font-weight: bold;
+            box-shadow: 0 8px 20px rgba(255, 36, 66, 0.25); transition: all 0.3s;
+            width: 100%; max-width: 300px; margin: 20px auto 0; display: block;
+        }
+        .action-btn:hover { transform: translateY(-3px); box-shadow: 0 12px 25px rgba(255, 36, 66, 0.35); }
+
+        /* 结果区深度排版 */
+        #result-box { display: none; animation: fadeIn 0.8s ease-out; text-align: left; padding-bottom: 20px;}
+        .result-header { text-align: center; margin-bottom: 40px; padding-bottom: 20px; border-bottom: 1px dashed #ddd; }
+        .result-label { font-size: 14px; color: var(--primary); letter-spacing: 3px; margin-bottom: 12px; font-weight: bold; text-transform: uppercase;}
+        .result-title { font-size: 34px; font-weight: 900; color: #1a1a1a; margin-bottom: 15px; line-height: 1.3; }
+        
+        .section-title { font-size: 20px; font-weight: 800; margin: 35px 0 20px; display: flex; align-items: center; color: #111; }
+        .section-title::before { content: ''; display: inline-block; width: 5px; height: 20px; background: var(--primary); margin-right: 10px; border-radius: 3px; }
+
+        /* 人格分析深度阅读框 */
+        .persona-analysis {
+            background: #f8f9fa; border-radius: 16px; padding: 25px; 
+            font-size: 15px; color: #333; line-height: 1.9; text-align: justify;
+            border-left: 4px solid var(--text-sub);
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.02);
+        }
+
+        /* 城市推荐长卡片 */
+        .city-list { display: flex; flex-direction: column; gap: 20px; margin-bottom: 40px; }
+        .city-item { 
+            background: #fff; border-radius: 16px; padding: 25px; 
+            box-shadow: 0 6px 16px rgba(0,0,0,0.06); border: 1px solid #f0f0f0;
+            transition: transform 0.2s;
+        }
+        .city-item:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(0,0,0,0.08); }
+        .city-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .city-name { font-size: 22px; font-weight: 900; color: var(--primary); letter-spacing: 1px;}
+        .city-match { font-size: 13px; background: var(--primary-light); color: var(--primary); padding: 4px 10px; border-radius: 10px; font-weight: bold;}
+        .city-reason { font-size: 14.5px; color: #555; line-height: 1.8; text-align: justify;}
+
+        /* 生活模拟场景 */
+        .scenario-box {
+            background: linear-gradient(150deg, #2c3e50, #34495e);
+            border-radius: 20px; padding: 30px; margin-bottom: 40px;
+            color: #fff; position: relative; box-shadow: 0 15px 30px rgba(44, 62, 80, 0.3);
+        }
+        .scenario-box::before {
+            content: '🎬 平行宇宙切片'; font-size: 14px; font-weight: bold; position: absolute; top: -14px; left: 30px;
+            background: var(--primary); color: white; border-radius: 20px; padding: 6px 16px;
+        }
+        .scenario-text { font-size: 15px; color: rgba(255,255,255,0.9); line-height: 2; font-style: italic; text-align: justify; margin-top: 10px;}
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div class="container" id="main-container">
+    <div id="start-box">
+        <div style="font-size: 65px; margin-bottom: 20px;">🧭</div>
+        <h1>城市塑 · 灵魂归宿诊断</h1>
+        <p class="subtitle">基于 9 大经济学与心理学理论<br>深度拆解 20 个生活/职场灵魂拷问<br>生成一份近 2000 字的专属城市生存解析</p>
+        <button class="action-btn" onclick="startTest()">开始深度测算</button>
+    </div>
+
+    <div class="progress-wrapper" id="progress-container">
+        <div class="progress-header">
+            <span class="theory-tag" id="theory-tag">🔍 准备计算...</span>
+            <span class="progress-text" id="progress-text">0 / 20</span>
+        </div>
+        <div class="progress-bar"><div class="progress" id="progress"></div></div>
+    </div>
+    
+    <div id="question-box">
+        <div class="question-text" id="question-text">加载中...</div>
+        <div id="options-container"></div>
+    </div>
+
+    <div id="result-box">
+        <div class="result-header">
+            <div class="result-label">YOUR CITY PERSONA</div>
+            <div class="result-title" id="result-title">加载中...</div>
+        </div>
+
+        <div class="section-title">核心人格与理论剖析</div>
+        <div class="persona-analysis" id="persona-text">加载中...</div>
+
+        <div class="section-title">灵魂高度共振的 5 座城</div>
+        <div class="city-list" id="city-list"></div>
+
+        <div class="section-title">2026年的一天：生活模拟</div>
+        <div class="scenario-box">
+            <div class="scenario-text" id="scenario-text">加载中...</div>
+        </div>
+
+        <button class="action-btn" onclick="location.reload()">重新测试，探索平行宇宙</button>
+    </div>
+</div>
+
+<script>
+    let scores = { vibe: 0, risk: 0 };
+    let currentQuestion = 0;
+
+    // 精编题库保持不变，保证流畅度
+    const questions = [
+        { theory: "前景理论", text: "如果在两座城市起步，你会选择哪种开局？", options: [ { text: "100% 确定能进一家稳定但薪资平庸的企业，绝不裁员。", vibe: 0, risk: -2 }, { text: "50% 概率加入初创公司拿到期权暴富，50% 概率公司倒闭。", vibe: 0, risk: 2 } ] },
+        { theory: "前景理论", text: "面对一个陌生且遥远的新一线城市的offer，薪水翻倍，你第一反应是：", options: [ { text: "太棒了！高收益值得我去打破现有的舒适圈。", vibe: -1, risk: 2 }, { text: "算了吧，去了万一不适应，我失去的是熟悉的生活圈。", vibe: 1, risk: -2 } ] },
+        { theory: "人力资本理论", text: "你愿意把业余时间投资在什么地方？", options: [ { text: "考证、学AI、读MBA，疯狂提升自己的职场议价能力。", vibe: -2, risk: 1 }, { text: "学烘焙、去露营、养绿植，提升自己感知幸福的能力。", vibe: 2, risk: -1 } ] },
+        { theory: "理性选择理论", text: "跳槽时，如果两家公司给出相同的年薪，你选哪个城市？", options: [ { text: "物价极高但行业天花板深不见底的一线城市。", vibe: -2, risk: 1 }, { text: "物价亲民且可以轻松攒钱付首付的二线省会。", vibe: 2, risk: -1 } ] },
+        { theory: "蒂布特模型", text: "你最受不了所在城市的哪种现象？", options: [ { text: "营商环境差，办事全靠找关系、敬酒和人情世故。", vibe: -2, risk: 0 }, { text: "缺乏人文关怀，没有公园，连流浪猫狗都没有生存空间。", vibe: 2, risk: 0 } ] },
+        { theory: "蒂布特模型", text: "如果政府要拿你的税收去搞建设，你希望他们建：", options: [ { text: "亚洲最大的国际科创中心和金融CBD。", vibe: -2, risk: 1 }, { text: "绵延几十公里的环城湿地公园和免费的大型美术馆。", vibe: 2, risk: -1 } ] },
+        { theory: "霍兰德理论", text: "走在这座城市的街道上，你最关注的人群是：", options: [ { text: "穿着得体、步伐匆匆的职场精英和创业者。", vibe: -2, risk: 0 }, { text: "穿搭个性、在街角拍照打卡或悠闲遛狗的年轻人。", vibe: 2, risk: 0 } ] },
+        { theory: "霍兰德理论", text: "对于“人脉”，你的定义更偏向：", options: [ { text: "能带来资源互换、信息差和商业价值的圈子。", vibe: -2, risk: 1 }, { text: "能提供情绪共鸣、一起分享八卦和生活的搭子。", vibe: 2, risk: -1 } ] },
+        { theory: "环境心理学", text: "推开你家阳台的窗户，你最渴望看到的画面是：", options: [ { text: "充满科技感的霓虹灯火、错综复杂的立交桥。", vibe: -1, risk: 1 }, { text: "无垠的江河湖海，或是触手可及的连绵山脉。", vibe: 2, risk: -1 } ] },
+        { theory: "场所适配理论", text: "以下哪种声音会让你觉得“这座城市真好”？", options: [ { text: "凌晨两点依然车水马龙的轰鸣声，这座城市永远不死。", vibe: -1, risk: 1 }, { text: "清晨窗外的鸟鸣声，或是深夜巷子里悠扬的乐器声。", vibe: 2, risk: -1 } ] },
+        { theory: "舒伯理论", text: "你觉得自己当下的内心状态，更偏向于：", options: [ { text: "探索与建立期：我需要最大的舞台证明自己，敢冲敢拼。", vibe: -1, risk: 2 }, { text: "维持与平衡期：我想把重心从搞钱转移到生活和内心富足上。", vibe: 2, risk: -2 } ] },
+        { theory: "舒伯理论", text: "对于“退休生活”，你现在的设想是：", options: [ { text: "退什么休？我希望我的事业或投资能一直运转，至死是创客。", vibe: -2, risk: 2 }, { text: "越早越好，找个依山傍水的小城，养花钓鱼环游世界。", vibe: 2, risk: -1 } ] },
+        { theory: "职业区位匹配", text: "找工作时，你最看重的企业特性是：", options: [ { text: "高速增长的赛道、扁平化管理、以结果为导向的狼性文化。", vibe: -2, risk: 2 }, { text: "流程合规稳定，绝不提倡无意义的加班和内耗。", vibe: 1, risk: -2 } ] },
+        { theory: "职业区位匹配", text: "如果你被外派到偏远但风景极美的城市做负责人（升职加薪），你愿意吗？", options: [ { text: "不乐意。远离了总部权力中心和核心圈子，很容易被边缘化。", vibe: -1, risk: -1 }, { text: "太愿意了！山高皇帝远，拿高薪还能享受神仙环境。", vibe: 2, risk: 1 } ] },
+        { theory: "有限理性理论", text: "面对定居城市的选择，你的决策模式更偏向：", options: [ { text: "搜集各种数据，建立多维打分表格，一定要选出“全局最优解”。", vibe: -2, risk: 1 }, { text: "只要这里有我在乎的人，或者让我有眼缘，达到及格线就行。", vibe: 2, risk: -1 } ] },
+        { theory: "有限理性理论", text: "你如何看待网上各种城市排名的榜单？", options: [ { text: "重要参考，特别是GDP增速、产业结构这些硬核指标不会骗人。", vibe: -2, risk: 1 }, { text: "看看图个乐，我的主观感受比那些冷冰冰的数据重要得多。", vibe: 2, risk: 0 } ] },
+        { theory: "综合场景", text: "晚上 10 点，你刚下班走出大楼，你最希望去做什么？", options: [ { text: "和同事去高档bistro喝一杯，顺便聊聊行业八卦和副业搞钱。", vibe: -1, risk: 1 }, { text: "去楼下苍蝇馆子吃碗粉，或者赶紧回家躺平看剧逗猫。", vibe: 2, risk: -1 } ] },
+        { theory: "综合场景", text: "你对“内卷”的底线是：", options: [ { text: "只要钱给够，或者能带来阶层跃升，我可以接受卷。", vibe: -2, risk: 2 }, { text: "身心健康永远第一，哪怕赚得少点，也绝不透支自己。", vibe: 2, risk: -2 } ] },
+        { theory: "综合场景", text: "假如让你给这座城市写一句Slogan，你会选：", options: [ { text: "搞钱第一，效率至上，不相信眼泪。", vibe: -2, risk: 1 }, { text: "一半诗意，一半烟火，允许一切发生。", vibe: 2, risk: -1 } ] },
+        { theory: "终极拷问", text: "如果有一种魔法，只能满足你一个愿望，你会选：", options: [ { text: "获得预知未来5年商业趋势的能力，成为时代弄潮儿。", vibe: -2, risk: 2 }, { text: "获得一种永远健康、内心平静且不会对未来焦虑的超能力。", vibe: 2, risk: -2 } ] }
+    ];
+
+    // 全新超长文本数据库（完全符合 300字人格 + 200字*5城市 的硬核要求）
+    const results = [
+        {
+            title: "魔幻引擎 · 极光穿透者",
+            condition: (v, r) => v <= 0 && r > 0,
+            persona: "在《人力资本理论》的框架下，你是一个极度理性的「ROI（投资回报率）信徒」。你的潜意识里不存在绝对的安逸，你深知城市的本质是资源交换的平台。在《舒伯生涯发展理论》中，你正处于强烈的「建立期」与「维持期」的巅峰状态，你不仅不惧怕高压竞争，反而能在极高的不确定性、信息差和风险中嗅到阶层跃升的血腥味。你鄙视无效的社交与低效的流程，对你而言，人生的容错率是通过手里握着足够的资本和不可替代的核心技能来保证的。你有着强大的心脏和极高的情绪阈值，不会轻易被职场PUA或生活琐事击垮。你所渴望的城市，必须是一台永不休止的印钞机和创新引擎，它不需要充满温情，但必须绝对公平——凭实力说话，不相信眼泪，只为真正的强者加冕。",
+            cities: [
+                { name: "深圳 (Shenzhen)", match: "契合度 99%", reason: "这座城市是你灵魂的最佳投影。它是中国最具野心和效率的创客修罗场，拥有最极致的产业链和搞钱氛围。在这里，没有人会在乎你的家庭背景和过去，大家见面聊的都是最新的AI风口、出海战略和融资轮次。深圳的快节奏和务实精神完美契合你对效率的苛求，它能为你提供极高的薪资上限和试错空间，只要你足够拼，这座城市的造富神话随时为你敞开大门。" },
+                { name: "上海 (Shanghai)", match: "契合度 95%", reason: "如果你不仅渴望高收益，还追求资源的顶尖配置和规则的极致透明，上海是你的不二之选。作为资本永不眠的远东金融中心，它拥有不可逾越的国际视野和跨国企业集群。在这里，你能接触到最前沿的商业模式和最高端的人脉圈层。这里的竞争虽然残酷，但极为专业，契约精神深入骨髓。上海能完美满足你对“体面且高薪”的双重追求，是你实现财富与阶级跨越的顶级游乐场。" },
+                { name: "北京 (Beijing)", match: "契合度 92%", reason: "对于渴望触碰行业权力中心和深不可测的天花板的你，北京有着致命的吸引力。这里不仅是政治文化中心，更是中国互联网巨头和顶尖科研力量的绝对大本营。北京的资源厚度是任何城市无法比拟的，它能为你提供极其庞大的项目资金、最顶尖的智库支持以及改变行业格局的机会。只要你有改变世界的野心，北京宏大的叙事感和无与伦比的资源池，足够支撑你把盘子做得无限大。" },
+                { name: "广州 (Guangzhou)", match: "契合度 88%", reason: "作为千年商都，广州在保持一线城市极其庞大的体量与机会的同时，提供了相对深圳和北京更具性价比的试错成本。它拥有全中国最完善的供应链体系和贸易网络，特别适合那些渴望务实创业、做实体经济或跨境电商的实干家。广州的包容性极强，即使是在搞钱，大家也讲究“闷声发大财”。这里的商业氛围不浮躁，能让你在稳健中积累庞大财富，非常适合务实的长期主义者。" },
+                { name: "杭州 (Hangzhou)", match: "契合度 85%", reason: "这是一座将“拥抱变化”刻进基因的城市。作为中国民营经济最活跃、电商直播最发达的数字之城，杭州充满了草根逆袭与极速扩张的荷尔蒙。如果你对互联网流量、新消费、AI应用有极高的敏感度，杭州能为你提供全国最丰厚的产业补贴和最激进的创投环境。这里的竞争带有很强的狼性色彩，高风险伴随着极其夸张的短线回报，绝对能满足你对事业极速爆发的渴望。" }
+            ],
+            scenario: "清晨 8:15，你端着双倍浓缩冰美式，步伐紧凑地穿行在阳光折射的玻璃幕墙之间。电梯里，同行的高管们正在讨论最新的大模型商业化落地进度。上午，你在核心会议室里主导了一场涉及数千万预算的战略对齐会，逻辑缜密，毫无废话。晚上 9 点走出大楼，这座城市的霓虹灯海和车流依然川流不息，你没有感到疲惫，反而有一种掌控命运的极度亢奋。你回到位于高层的高级公寓，落地窗外是这座城市的璀璨天际线，你深知，你正在这片修罗场中，亲手建立属于自己的帝国。"
+        },
+        {
+            title: "人间烟火 · 进退从容者",
+            condition: (v, r) => v > 0 && r >= 0,
+            persona: "在《有限选择理论》与《蒂布特模型》的深度刻画下，你展现出了当代人最稀缺的特质：清醒的「既要又要」。你绝不是一条咸鱼，你拥有良好的教育背景和职业素养，愿意为了更好的生活去奋斗；但你同样认为，为了所谓的“事业巅峰”去透支健康、牺牲全部的私人时间是极其愚蠢的。你深谙生活的性价比，在城市选择上，你不仅看重产业结构、人均GDP，更会拿着放大镜去考察这座城市的咖啡馆密度、周末的文展数量、甚至公园里流浪猫狗的生存状态。你渴望找到一个“满意解”而非“全局最优解”：这座城市必须要有能让你发挥专长的新经济产业，但一到下班时间，它又能迅速切换出充满热气的市井烟火。你掌控着极佳的生活平衡术。",
+            cities: [
+                { name: "成都 (Chengdu)", match: "契合度 98%", reason: "成都是将“奋斗”与“巴适”融合得最完美的地方，简直是为你量身定制的乌托邦。在天府软件园，你能找到全国一流的游戏、互联网和新能源企业，获得不输一线的体面薪水；但只要你走出高新区，街头巷尾的盖碗茶、苍蝇馆子和极其丰富的地下音乐文化会瞬间将你包裹。这里的人懂得享受生活，周末去三圣乡喝茶看展，或者去川西自驾看雪山，工作永远只是生活的一部分，绝不会成为你的全部。" },
+                { name: "武汉 (Wuhan)", match: "契合度 94%", reason: "江城武汉拥有一种充满生命力的“江湖气”与热气腾腾的世俗感。庞大的百万大学生群体赋予了这座城市源源不断的青春活力与新锐的商业模式，而光谷的科技产业也能为你提供极具潜力的职业赛道。但最打动你的，一定是它极为浓郁的市井文化。早晨一碗热干面开启元气满满的一天，傍晚在长江大桥下吹着江风漫步，这种将硬核工业底色与浓厚人间烟火无缝衔接的氛围，能带给你极大的踏实感。" },
+                { name: "长沙 (Changsha)", match: "契合度 91%", reason: "如果你对“娱乐”和“消费”有极高的要求，长沙绝对能让你多巴胺疯狂分泌。作为中国公认的夜经济之都，这里的十二点才是夜生活的开始。长沙拥有极具活力的传媒、文创和新消费产业，同时房价却在同级别城市中保持着不可思议的亲民底线。这意味着你可以不用被沉重的房贷压弯腰，把赚来的钱大把花在美食、看演出和朋友聚会上。在这里，你不仅能买得起房，更能真正地“生活”。" },
+                { name: "苏州 (Suzhou)", match: "契合度 87%", reason: "苏州是古典与现代折叠得最为精妙的城市。一面是GDP常年位居全国前列的最强地级市，拥有全国最顶尖的生物医药、半导体和高端制造产业集群，为你提供极其广阔的职场空间；另一面，是粉墙黛瓦、小桥流水、昆曲评弹的江南诗意。你可以在高科技园区的写字楼里完成跨国会议，周末则转身躲进千年园林里听雨品茗。苏州极高的城市管理水平和公共设施，完美契合你对精致生活的诉求。" },
+                { name: "重庆 (Chongqing)", match: "契合度 84%", reason: "重庆的魅力在于它极具视觉冲击力的赛博朋克地形与直爽火爆的江湖性格。作为新一线中极具性价比的直辖市，它的汽车、电子和重工业底盘稳固。对于你而言，重庆的吸引力在于它极低的物价和不拘小节的松弛感。穿过错综复杂的立体天桥，钻进一家开在防空洞里的火锅店，和朋友大口吃肉大碗喝酒。这种没有任何架子、充满野生力量的生活方式，能极大缓解现代职场的精神内耗。" }
+            ],
+            scenario: "周五下午 6:00，电脑屏幕上的周报准时发送，你毫不犹豫地合上电脑，拒绝了同事毫无意义的加班内卷。走出写字楼，你扫了一辆共享单车，迎着微凉的晚风穿过一条种满梧桐树的老街。今晚的计划，是和几个好友去一家藏在居民楼底下的老牌火锅店，你们点满了一桌子新鲜食材，在热气腾腾中大声吐槽着一周的趣闻，偶尔讨论一下接下来的国庆假期要去哪座山野露营。在这个平行宇宙里，你的职场履历光鲜亮丽，但你的私人领地神圣不可侵犯。你用行动证明了：搞钱固然重要，但感知具体生活的温度，才是人生的终极意义。"
+        },
+        {
+            title: "旷野之风 · 灵魂疗愈者",
+            condition: (v, r) => v > 0 && r < 0,
+            persona: "《环境心理学》指出，外部空间对个体精神状态有着决定性的重塑作用。而在所有测试者中，你对“环境”的敏感度是极高的。在《霍兰德职业兴趣理论》中，你高度偏向艺术型（A）与社会型（S），你具有极强的共情能力和精神洁癖，对现代都市的“内卷”、“KPI”、“丛林法则”有着生理层面的排斥。你渴望建立一种基于《场所适配理论》的深度连接——你不在乎这座城市有多少座摩天大楼，你只在乎推开窗能不能看见连绵的群山、蔚蓝的大海或是宁静的古巷。你更像是一个数字游民或自由职业者，追求内心的绝对平和、极高的情绪价值和不被外界定义的松弛感。对你来说，人生不是在一个拥挤的跑道上抢夺第一，而是在旷野中漫无目的地感受风的形状。允许一切发生，是你最高级的生存哲学。",
+            cities: [
+                { name: "大理 (Dali)", match: "契合度 99%", reason: "大理早已经不是一个简单的地理名词，它是全中国数字游民、文艺青年和都市逃离者的终极乌托邦。苍山雪，洱海月，这里的自然风光拥有无与伦比的疗愈属性。大理拥有极其庞大且包容的社群文化，无论你是做独立开发、写小说、做自媒体还是只想静静地发呆，这里都有能接纳你的圈子。在这里，没有人在乎你的职位和学历，大家更关心你今天看了怎样的晚霞，你的灵魂是否自由。" },
+                { name: "泉州 (Quanzhou)", match: "契合度 95%", reason: "泉州是一座“半城烟火半城仙”的神奇之城。作为海上丝绸之路的起点，它保留了极其完好的红砖古厝与深厚的文化底蕴。最打动你的，一定是这里随处可见的庙宇和浓厚的民间信仰。走在泉州的街头，看阿婆虔诚地烧香祈福，看海风拂过古老的港口，一种巨大的、跨越时间的安宁感会瞬间包裹你。泉州的生活成本极低，节奏缓慢，能完美抚平现代社会带来的所有焦虑与精神内耗。" },
+                { name: "阿勒泰 (Altay)", match: "契合度 91%", reason: "如果你对大自然有着极其狂热的迷恋，阿勒泰能提供全中国最顶级的荒野疗愈。连绵的雪山、茂密的泰加林、辽阔的草甸和清澈的湖泊，这里的每一帧画面都像是童话。在阿勒泰，你会彻底忘记社会时钟的催促，时间在这里是按照四季的更迭来计算的。无论是冬天去粉雪天堂滑雪，还是夏天在小木屋前劈柴生火，你将找回人类最原始、最纯粹的生命力，重建与宇宙的深度连接。" },
+                { name: "珠海 (Zhuhai)", match: "契合度 88%", reason: "珠海是一座将“浪漫”与“慵懒”刻进骨子里的百岛之市。相比于其他一线城市的喧嚣，珠海极其干净、绿化极佳，漫长的海岸线和情侣路能提供极高的情绪价值。这里的空气质量常年霸榜，冬天更是温暖如春。珠海不仅有宁静的海岛风光，同时也具备现代城市的便利设施和高质量的医疗保障，极度适合那些想逃离高压，但又需要完善城市配套来享受慢节奏生活的人。" },
+                { name: "威海 (Weihai)", match: "契合度 85%", reason: "威海是北方最被低估的疗愈胜地。这座海滨小城以极度的干净、整洁和低生活成本闻名。威海的海风有着神奇的魔力，当你沿着环海路骑行，看着一望无际的蔚蓝大海和极具风情的欧式红屋顶，所有的职场烦恼都会瞬间烟消云散。这里的海鲜便宜得令人发指，居民热情淳朴。对于渴望在海边买套小房子，养一只狗，每天看日升日落的你来说，威海提供了门槛极低的终极幸福感。" }
+            ],
+            scenario: "清晨，你是被窗外的清脆鸟鸣和穿透亚麻窗帘的柔和阳光自然唤醒的，而不再是令人心惊肉跳的闹钟。你不需要挤令人窒息的早高峰地铁，而是换上一身舒适的棉麻衣物，慢悠悠地走到楼下的市集，挑选带着泥土清香的当季蔬菜和刚打捞上来的新鲜水产。下午，你泡了一壶花茶，坐在拥有极佳视野的阳台上，打开笔记本电脑处理两三个小时的自由职业订单；累了，就抬头看看远处的雪山或海平线。傍晚时分，你牵着狗在微风中漫步，和同样悠闲的邻居微笑着打招呼。在这里，你终于褪去了社会赋予你的所有沉重标签，你不再是谁的下属、谁的竞争对手，你是一个完整而自由的人。"
+        },
+        {
+            title: "底蕴古都 · 秩序守望者",
+            condition: (v, r) => v <= 0 && r <= 0,
+            persona: "在行为经济学的《前景理论》中，你展现出了教科书级别的「风险厌恶」特质——对你而言，失去现有安稳所带来的痛苦，远大于获得未知暴富所带来的快乐。你不仅不冲动，反而是一位深谋远虑的长期主义者。在《蒂布特模型》中，你对公共物品（尤其是顶级的医疗资源、优质的K12教育体系以及强大的体制内保障）有着极其硬核的需求。你排斥那些大起大落、朝不保夕的初创环境，你认为一座城市最迷人的特质在于它的历史底蕴、规则感和社会秩序。你极其看重家庭观念和宗族传承，你的生活规划往往跨越十年甚至几代人。你需要的不是一台极速狂飙的跑车，而是一艘能抵御任何经济周期的重型航空母舰。你在可预测的赛道上稳扎稳打，步步为营地构筑属于自己和家族的绝对安全堡垒。",
+            cities: [
+                { name: "西安 (Xi'an)", match: "契合度 98%", reason: "十三朝古都的厚重历史赋予了西安无与伦比的稳定感与秩序感。作为西北地区的绝对核心，西安汇聚了极其庞大的国企、军工和顶尖高校资源。这里的体制内文化浓厚，非常讲究规矩、人脉与长效稳定。对于追求安稳的你来说，西安能提供一张极其踏实的安全网——极低失业风险的铁饭碗机会、全国前列的高等教育资源以及历史悠久的人文沉淀。在这里，你可以稳步推进人生的每一个阶段，毫无后顾之忧。" },
+                { name: "南京 (Nanjing)", match: "契合度 95%", reason: "六朝古都南京是一座底气十足且从容不迫的城市。它拥有全中国最顶配的科教资源（密集的高校群）和医疗资源（顶尖三甲医院密集度极高），这完美命中了你对优质长效公共资源的核心需求。南京的社会规则感极强，经济结构极其稳健，不像某些互联网城市那样大起大落。南京人温和而注重生活品质，极其重视子代的教育规划。在这里扎根，意味着你为家庭获取了极高保障的跨代层级资源。" },
+                { name: "济南 (Jinan)", match: "契合度 92%", reason: "作为齐鲁大地的心脏，济南将“求稳”、“体制内尊严”和“宗族家庭观念”发挥到了极致。如果你极其看重社会地位、家庭圆满和稳定的社交圈层，济南会让你感到如鱼得水。这座城市的运转逻辑清晰而传统，极度重视长远的人际网络经营。稳定的国企、事业单位是这里的主流价值观。济南的生活节奏平缓，人情味极浓，在这里，你能依靠稳扎稳打的努力，获得极高的社会认同感和无法撼动的安全感。" },
+                { name: "天津 (Tianjin)", match: "契合度 88%", reason: "天津拥有非常独特的“哏儿都”松弛感，以及作为直辖市带来的无与伦比的底线保障。对于你而言，天津最大的吸引力在于它极高的教育性价比——这里的高考优势在全国名列前茅，能极大地缓解你在下一代教育上的焦虑。同时，天津的国企实力雄厚，医疗资源拔尖，房价在直辖市中极其亲民。这里的居民有着天生的乐观与随和，没有极端的内卷焦虑，能让你在享受大城市配套的同时，过上安逸踏实的日子。" },
+                { name: "福州 (Fuzhou)", match: "契合度 85%", reason: "福州是中国“闷声发大财”的绝对典范。作为福建省会，它不像厦门那样高调，但民间财富极其丰厚，经济底盘极稳。福州非常看重宗族、家庭和乡土观念，社会结构极其紧密。这里气候宜人，生活节奏舒缓，有着深厚的茶文化和饮食底蕴。对于追求长治久安、看重家族传承的你来说，福州提供了一个非常安逸、稳健且隐秘的港湾，你可以悠然自得地经营自己的生活，稳固家族的根基。" }
+            ],
+            scenario: "周末的清晨，阳光透过实木窗框洒在整洁的书房里。你有着极其规律的生物钟，早起后先去规划齐整的城市核心湿地公园完成了一次 5 公里的晨跑。上午，你带孩子去市中心历史悠久的省级博物馆看了一场文化大展，你对孩子的教育规划清晰且长远。中午，你们全家在常去的老字号酒楼里和几位知根知底的多年老友聚餐，席间聊的都是稳健的资产配置、孩子的学区规划以及政策的走向。你的工作按部就班且受人尊敬，社会地位稳固。你深知这座城市顶级的医院和学校是你最坚不可摧的护城河，一切都在你的精心规划和绝对掌控之中，岁月静好，稳步向前。"
+        }
+    ];
+
+    function startTest() {
+        document.getElementById('start-box').style.display = 'none';
+        document.getElementById('progress-container').style.display = 'block';
+        document.getElementById('question-box').style.display = 'block';
+        document.getElementById('main-container').scrollTop = 0;
+        showQuestion();
+    }
+
+    function showQuestion() {
+        const qBox = document.getElementById('question-box');
+        qBox.style.animation = 'none';
+        qBox.offsetHeight; 
+        qBox.style.animation = 'fadeIn 0.3s ease-out';
+
+        const q = questions[currentQuestion];
+        
+        document.getElementById('theory-tag').innerText = `背后逻辑: ${q.theory}`;
+        document.getElementById('progress-text').innerText = `${currentQuestion + 1} / ${questions.length}`;
+        document.getElementById('progress').style.width = `${((currentQuestion) / questions.length) * 100}%`;
+        document.getElementById('question-text').innerText = q.text;
+        
+        const optionsContainer = document.getElementById('options-container');
+        optionsContainer.innerHTML = ''; 
+        
+        q.options.forEach((opt) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt.text;
+            btn.onclick = () => selectOption(opt.vibe, opt.risk);
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    function selectOption(vibe, risk) {
+        scores.vibe += vibe;
+        scores.risk += risk;
+        
+        currentQuestion++;
+        if (currentQuestion < questions.length) {
+            showQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        document.getElementById('progress').style.width = '100%';
+        
+        setTimeout(() => {
+            document.getElementById('progress-container').style.display = 'none';
+            document.getElementById('question-box').style.display = 'none';
+            
+            // 计算最终归属
+            let finalResult = results[0];
+            for (let res of results) {
+                if (res.condition(scores.vibe, scores.risk)) {
+                    finalResult = res;
+                    break;
+                }
+            }
+
+            // 渲染数据
+            document.getElementById('result-title').innerText = finalResult.title;
+            document.getElementById('persona-text').innerText = finalResult.persona;
+            
+            // 渲染极其精美的城市卡片列表
+            const cityListContainer = document.getElementById('city-list');
+            cityListContainer.innerHTML = '';
+            finalResult.cities.forEach(city => {
+                const item = document.createElement('div');
+                item.className = 'city-item';
+                item.innerHTML = `
+                    <div class="city-header">
+                        <div class="city-name">${city.name}</div>
+                        <div class="city-match">${city.match}</div>
+                    </div>
+                    <div class="city-reason">${city.reason}</div>
+                `;
+                cityListContainer.appendChild(item);
+            });
+
+            // 渲染场景
+            document.getElementById('scenario-text').innerText = finalResult.scenario;
+
+            // 显示结果并平滑滚动回顶部
+            document.getElementById('result-box').style.display = 'block';
+            document.getElementById('main-container').scrollTop = 0;
+
+        }, 400);
+    }
+</script>
+
+</body>
+</html>
